@@ -4,6 +4,7 @@ import requests
 
 
 class FakeResponse:
+    """Fake API response, success: False with HTTP 200"""
     def raise_for_status(self):
         pass
 
@@ -12,6 +13,7 @@ class FakeResponse:
 
 
 def test_fetch_flights_success_false(monkeypatch):
+    """Checks that fetch_flights raises RuntimeError when the API returns success: False with HTTP 200"""
     def fake_get(url, params=None, headers=None, timeout=None):
         return FakeResponse()
 
@@ -22,11 +24,13 @@ def test_fetch_flights_success_false(monkeypatch):
 
 
 class FakeResponse500:
+    """Fake API response, raising HTTPError 500"""
     def raise_for_status(self):
         raise requests.exceptions.HTTPError("500 Server Error")
 
 
 def test_fetch_flights_http_error(monkeypatch):
+    """Checks that fetch_flights raises HTTPError when the API returns 500"""
     def fake_get(url, params=None, headers=None, timeout=None):
         return FakeResponse500()
 
@@ -37,6 +41,7 @@ def test_fetch_flights_http_error(monkeypatch):
 
 
 class FakeResponseOk:
+    """Fake API response for HTTP 200 and json success: True"""
     def raise_for_status(self):
         pass
 
@@ -45,6 +50,7 @@ class FakeResponseOk:
 
 
 def test_fetch_flights_success_true(monkeypatch):
+    """Checks that fetch_flights returns data when the API returns success: True"""
     def fake_get(url, params=None, headers=None, timeout=None):
         return FakeResponseOk()
 
@@ -55,6 +61,7 @@ def test_fetch_flights_success_true(monkeypatch):
 
 
 def test_fetch_flights_timeout(monkeypatch):
+    """Checks that fetch_flights raises ReadTimeout when the API times out"""
     def fake_get(url, params=None, headers=None, timeout=None):
         raise requests.ReadTimeout
 
@@ -65,11 +72,13 @@ def test_fetch_flights_timeout(monkeypatch):
 
 
 class FakeResponse401:
+    """Fake API response, raising HTTPError 401"""
     def raise_for_status(self):
         raise requests.HTTPError("401 Unauthorized")
 
 
 def test_fetch_flights_unauthorized(monkeypatch):
+    """Checks that fetch_flights raises HTTPError when the API returns 401"""
     def fake_get(url, params=None, headers=None, timeout=None):
         return FakeResponse401()
 
