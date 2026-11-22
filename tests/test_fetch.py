@@ -62,3 +62,18 @@ def test_fetch_flights_timeout(monkeypatch):
 
     with pytest.raises(requests.ReadTimeout):
         fetch_prices.fetch_flights("GDN", "FNC", "2026-12")
+
+
+class FakeResponse401:
+    def raise_for_status(self):
+        raise requests.HTTPError("401 Unauthorized")
+
+
+def test_fetch_flights_unauthorized(monkeypatch):
+    def fake_get(url, params=None, headers=None, timeout=None):
+        return FakeResponse401()
+
+    monkeypatch.setattr(fetch_prices.requests, "get", fake_get)
+
+    with pytest.raises(requests.HTTPError):
+        fetch_prices.fetch_flights("GDN", "FNC", "2026-12")
