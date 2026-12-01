@@ -15,9 +15,11 @@ ALERT = {
 def test_format_message():
     """Checks that the message has the route, price, dates and full link"""
     text = notify.format_message(ALERT)
-    assert "GDN to FNC: 650 PLN" in text
+    assert "GDN to FNC" in text
+    assert (
+        '<a href="https://www.aviasales.com/search/GDN0512FNC12121">650 PLN</a>' in text
+    )
     assert "2026-12-05 to 2026-12-12" in text
-    assert "https://www.aviasales.com/search/GDN0512FNC12121" in text
 
 
 def test_send_telegram_no_token(monkeypatch, capsys):
@@ -35,6 +37,7 @@ def test_send_telegram_no_token(monkeypatch, capsys):
 
 class FakeResponse400:
     """Fake Telegram response, raising HTTPError 400"""
+
     def raise_for_status(self):
         raise requests.HTTPError("400 Bad Request")
 

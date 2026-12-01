@@ -1,3 +1,4 @@
+import html
 import os
 import requests
 from dotenv import load_dotenv
@@ -8,10 +9,12 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 
 
 def format_message(alert):
+    # the price is a clickable link; & in the URL has to be escaped for Telegram HTML
+    url = html.escape(f"https://www.aviasales.com{alert['link']}")
     return (
-        f"{alert['origin']} to {alert['destination']}: {alert['price']} PLN, "
-        f"{alert['departure_at'][:10]} to {alert['return_at'][:10]}\n"
-        f"https://www.aviasales.com{alert['link']}"
+        f"{alert['origin']} to {alert['destination']}: "
+        f'<a href="{url}">{alert["price"]} PLN</a>, '
+        f"{alert['departure_at'][:10]} to {alert['return_at'][:10]}"
     )
 
 
@@ -22,7 +25,11 @@ def send_telegram(text):
         return
 
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    response = requests.post(
-        url, data={"chat_id": TELEGRAM_CHAT_ID, "text": text}, timeout=10
-    )
+    data = {
+        "chat_id": TELEGRAM_CHAT_ID,
+        "text": text,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": "true",
+    }
+    response = requests.post(url, data=data, timeout=10)
     response.raise_for_status()
