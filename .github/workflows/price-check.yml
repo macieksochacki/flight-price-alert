@@ -1,0 +1,40 @@
+name: Price check
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+concurrency: price-check
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - run: pip install -r requirements.txt
+
+      # each run starts with no files, so the price history is kept in the cache
+      - name: Restore price history
+        uses: actions/cache/restore@v4
+        with:
+          path: data/flights.duckdb
+          key: flights-db-${{ github.run_id }}
+          restore-keys: flights-db-
+
+      - run: python src/fetch_prices.py
+        env:
+          TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      - name: Save price history
+        uses: actions/cache/save@v4
+        with:
+          path: data/flights.duckdb
+          key: flights-db-${{ github.run_id }}
