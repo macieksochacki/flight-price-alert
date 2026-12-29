@@ -4,7 +4,7 @@ import pandas as pd
 from dotenv import load_dotenv
 from pathlib import Path
 import duckdb
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date
 
 from alert import find_alerts
 from notify import format_message, send_telegram
@@ -13,7 +13,7 @@ load_dotenv()
 api_key = os.getenv("TRAVELPAYOUTS_TOKEN")
 ORIGIN = "GDN"
 DESTINATIONS = ["FNC", "TBS", "KUT", "IST"]
-DEPARTURE_AT = "2026-12"
+DEPARTURE_AT = date.today().strftime("%Y-%m")
 CURRENCY = "pln"  # API default is in rubles
 ONE_WAY = "false"  # round trips; lowercase text, because default False would be sent as "False"
 DB_PATH = Path("data/flights.duckdb")
