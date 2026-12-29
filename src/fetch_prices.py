@@ -6,7 +6,7 @@ from datetime import date
 load_dotenv()
 api_key = os.getenv("TRAVELPAYOUTS_TOKEN")
 ORIGIN = "GDN"
-# length of stay in days, set separately for each route
+# nights between departure and return
 ROUTES = {
     "FNC": {"min_stay": 5, "max_stay": 10},
     "TBS": {"min_stay": 5, "max_stay": 10},
@@ -55,7 +55,7 @@ def fetch_flights(origin, destination, month, min_stay, max_stay):
         raise RuntimeError(f"API error: {payload['error']}")
 
     # no offers in this month
-    if len(payload["data"]) == 0:
+    if not payload["data"]:
         return []
 
     # data is a dictionary {departure day: offer}, only the offers are needed
