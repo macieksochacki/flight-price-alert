@@ -1,7 +1,10 @@
 import os
 import requests
 from dotenv import load_dotenv
-from datetime import date
+from datetime import datetime, timezone
+from pathlib import Path
+
+from history import find_cheapest, make_rows, save_rows
 
 load_dotenv()
 api_key = os.getenv("TRAVELPAYOUTS_TOKEN")
@@ -15,6 +18,7 @@ ROUTES = {
 }
 MONTHS_AHEAD = 6  # current month + 6 next ones = 7 months
 CURRENCY = "pln"  # API default is in rubles
+PRICES_PATH = Path("data/prices.csv")
 
 
 def get_months(today):
@@ -92,9 +96,13 @@ def fetch_all(months):
 
 
 def main():
-    months = get_months(date.today())
-    offers = fetch_all(months)
-    print(f"Total: {len(offers)} offers")
+    now = datetime.now(timezone.utc)
+    offers = fetch_all(get_months(now))
+
+    cheapest = find_cheapest(offers)
+    rows = make_rows(cheapest, ROUTES, now.isoformat(timespec="seconds"))
+    save_rows(PRICES_PATH, rows)
+    print(f"Total: {len(offers)} offers, saved {len(rows)} lowest prices")
 
 
 if __name__ == "__main__":
